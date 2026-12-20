@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchMio — One hover away on your Mac</title>
+<meta name="description" content="Music controls, upcoming events, weather and a focus timer at the top of your Mac. Works with or without a notch.">
+<meta property="og:title" content="NotchMio for Mac"><meta property="og:description" content="See what’s playing and what’s next without leaving your work.">
+<meta property="og:image" content="https://emreatadl.github.io/notchmio-site/poster.jpg">
+<meta property="og:url" content="https://emreatadl.github.io/notchmio-site/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<nav><a class="brand" href="./"><img src="icon.png" alt="">NotchMio</a><a href="#inside">Features</a><a href="#faq">FAQ</a><a class="outline" href="https://github.com/emreatadl/NotchMio">GitHub ↗</a></nav>
+<div class="intro"><span class="eyebrow">OPEN SOURCE &nbsp; / &nbsp; MACOS 14+</span>
+<h1>Your Mac,<br><em>one hover away.</em></h1>
+<p>Change the song, check your next meeting or start a timer.<br>All from the top of your screen.</p>
+<div class="actions"><a class="primary" href="https://github.com/emreatadl/NotchMio/releases/download/v0.1.1/NotchMio-arm64.dmg">↓ &nbsp; Download for Mac</a><button id="watch">▶ &nbsp; Watch film · 20s</button></div><a class="note" href="#faq">Apple Silicon · v0.1.1 beta · Installation notes ↘</a></div>
+<div id="demo" aria-label="Interactive preview">
+<div class="panel"><div class="music"><img alt="" src="album.jpg"><div><strong id="song">Daybreak</strong><small>Studio mix</small></div>
+<div class="controls"><button id="prev" aria-label="Previous track">◀◀</button><button id="toggle" aria-label="Pause">Ⅱ</button><button id="next" aria-label="Next track">▶▶</button></div><div class="bar"><i></i></div></div>
+<div class="event"><small>UP NEXT</small><div><strong>Design review</strong><small>10:30 – 11:00</small></div></div>
+<div class="weather"><span>☀</span> 22°<small>Clear skies</small><small>H 24° · L 16°</small></div>
+<div id="timer" hidden><b id="time">25:00</b><button data-min="5">5m</button><button data-min="15">15m</button><button data-min="25">25m</button><button id="pause">Start</button></div>
+</div>
+<div class="switch"><button id="home" aria-pressed="true">Overview</button><button id="focus" aria-pressed="false">Timer</button></div>
+<small>Interactive preview · Sample data</small>
+</div>
+</header>
+<main>
+<section id="film"><span class="eyebrow">THE FILM &nbsp; / &nbsp; 20 SEC</span><h2>See it in motion.</h2>
+<video controls playsinline preload="metadata" poster="poster.jpg" aria-label="NotchMio feature animation with music and on-screen titles" src="NotchMio.mp4"></video>
+<div class="meta">Illustrated product demo <a href="NotchMio.mp4" download>Download MP4 ↓</a></div></section>
+<section id="inside"><span class="eyebrow">FEATURES</span><h2>Stay in your window.</h2>
+<article><b>01</b><h3>Control playback</h3><p>Pause a track, skip ahead or drag through a song while your editor stays in front.</p></article>
+<article><b>02</b><h3>Plan your next hour</h3><p>See upcoming calendar events alongside the weather. Choose a city or use your Mac’s location.</p></article>
+<article><b>03</b><h3>Time your work</h3><p>Pick a timer from one minute to an hour. Keep the countdown in sight or keep your Mac awake during a presentation.</p></article>
+<article><b>04</b><h3>Make it fit</h3><p>On displays without a notch, choose a small, medium or large capsule. Switch to menu bar only to hide the panel.</p></article>
+</section>
+<section id="faq"><h2>Before you try it.</h2>
+<details open><summary>How do I install NotchMio?</summary><p>Download the <a href="https://github.com/emreatadl/NotchMio/releases/tag/v0.1.1">Apple Silicon beta</a> for macOS 14 or later. Open the DMG and drag NotchMio into Applications. This build is ad-hoc signed and has not been notarized by Apple. macOS may block it. You can also <a href="https://github.com/emreatadl/NotchMio#build-and-run">build from source</a>.</p></details>
+<details><summary>Does my Mac need a notch?</summary><p>No. Hover over the capsule at the top of the screen on a Mac without a notch, including an external display.</p></details>
+<details><summary>What permissions does it use?</summary><p>Calendar access is used for events and reminders. Weather requests go to Open-Meteo. Enter a city to avoid sharing your current location. Playback controls may request Automation access.</p></details>
+</section></main>
+<footer><a class="brand" href="./"><img src="icon.png" alt="">NotchMio</a><a href="https://github.com/emreatadl/NotchMio/blob/main/LICENSE">MIT License</a><a href="#film">Film ↑</a></footer>
+<script src="demo.js"></script></body></html>
