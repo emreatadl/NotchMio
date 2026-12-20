@@ -39,6 +39,34 @@ final class IntegrationTests: XCTestCase {
         }
     }
 
+    @MainActor func testMenuVisibility() async throws {
+        _ = NSApplication.shared
+        let display = CGRect(x: -1440, y: 80, width: 1440, height: 900)
+        let bar = CGRect(x: -1440, y: 80, width: 1440, height: 30)
+        XCTAssertEqual(MenuBarGeometry.height(on: display, in: [bar]), 30)
+        XCTAssertEqual(MenuBarGeometry.height(on: display, in: [bar.offsetBy(dx: 1440, dy: 0)]), 0)
+        XCTAssertEqual(MenuBarGeometry.height(on: display, in: [bar.offsetBy(dx: 0, dy: -30)]), 0)
+        let screen = try XCTUnwrap(NSScreen.main)
+        let env = AppEnvironment.shared
+        let original = env.settings.visibility
+        env.settings.visibility = .menu
+        let panel = NotchInstance(screen: screen, environment: env)
+        defer { panel.close(); env.settings.visibility = original }
+        panel.pointerLocation = { NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 1) }
+        XCTAssertFalse(panel.isVisible)
+        panel.updateMenuBar(height: 30)
+        XCTAssertTrue(panel.isVisible)
+        try await Task.sleep(for: .seconds(env.settings.hoverDelay + 0.2))
+        XCTAssertTrue(panel.viewModel.isExpanded)
+        panel.updateMenuBar(height: 0)
+        XCTAssertFalse(panel.isVisible)
+        XCTAssertFalse(panel.viewModel.isExpanded)
+        env.settings.visibility = .always
+        panel.update(screen: screen)
+        panel.updateMenuBar(height: 0)
+        XCTAssertTrue(panel.isVisible)
+    }
+
     @MainActor func testHoverOnlyKeepsTabsClear() async throws {
         _ = NSApplication.shared
         let screen = try XCTUnwrap(NSScreen.main)

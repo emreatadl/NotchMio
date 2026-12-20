@@ -72,6 +72,11 @@ private struct GeneralSettings: View {
                 if settings.visibility == .hover {
                     Text("Move the pointer to the top center of the screen to open the island.")
                         .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text(settings.visibility == .menu
+                         ? "The island appears and disappears with the macOS menu bar."
+                         : "Keep the island visible even when the menu bar is hidden.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 Picker("Capsule size", selection: $settings.capsuleSize) {
                     ForEach(NotchMetrics.CapsuleSize.allCases, id: \.self) { size in
@@ -79,7 +84,7 @@ private struct GeneralSettings: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .disabled(settings.visibility != .always)
+                .disabled(settings.visibility == .hover)
             }
             Section("Notch") {
                 LabeledContent("Open after hovering") {

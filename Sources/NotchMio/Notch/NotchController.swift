@@ -3,11 +3,38 @@ import Combine
 import NotchMioCore
 import SwiftUI
 
+// visibleFrame alone misses temporarily revealed menu bars in full screen.
+// Match on-screen menu windows in Quartz coordinates, without reading their titles.
+@MainActor
+enum MenuBarGeometry {
+    static func frames() -> [CGRect] {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                 kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.compactMap { window in
+            guard window[kCGWindowLayer as String] as? Int == NSWindow.Level.mainMenu.rawValue,
+                  (window[kCGWindowAlpha as String] as? Double ?? 1) > 0,
+                  let bounds = window[kCGWindowBounds as String] as? [String: Any]
+            else { return nil }
+            return CGRect(dictionaryRepresentation: bounds as CFDictionary)
+        }
+    }
+
+    static func height(on display: CGRect, in frames: [CGRect]) -> CGFloat {
+        for frame in frames where abs(frame.minY - display.minY) <= 1 &&
+            frame.minX <= display.minX + 1 && frame.maxX >= display.maxX - 1 &&
+            (16...100).contains(frame.height) {
+            return frame.height
+        }
+        return 0
+    }
+}
+
 /// Creates a notch on the right screens and routes mouse movement to them.
 @MainActor
 final class NotchController {
     private unowned let environment: AppEnvironment
     private var instances: [CGDirectDisplayID: NotchInstance] = [:]
+    private var menuTimer: AnyCancellable?
     private var screenObserver: NSObjectProtocol?
     private var monitors: [Any] = []
     private var cancellables: Set<AnyCancellable> = []
@@ -56,13 +83,13 @@ final class NotchController {
     }
 
     private func targetScreens() -> [NSScreen] {
-        if environment.settings.visibility == .menu { return [] }
         if environment.settings.showOnAllScreens { return NSScreen.screens }
         if let notched = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) { return [notched] }
         return [NSScreen.main ?? NSScreen.screens.first].compactMap { $0 }
     }
 
     private func rebuild() {
+        menuTimer = nil
         let screens = targetScreens()
         let wanted = Set(screens.compactMap(\.displayID))
         for (id, instance) in instances where !wanted.contains(id) {
@@ -77,6 +104,20 @@ final class NotchController {
                 instances[id] = NotchInstance(screen: screen, environment: environment)
             }
         }
+        if environment.settings.visibility == .menu {
+            refreshMenuBars()
+            menuTimer = Timer.publish(every: 0.2, on: .main, in: .common)
+                .autoconnect().sink { [weak self] _ in
+                    MainActor.assumeIsolated { self?.refreshMenuBars() }
+                }
+        }
+    }
+
+    private func refreshMenuBars() {
+        let frames = MenuBarGeometry.frames()
+        for (id, instance) in instances {
+            instance.updateMenuBar(height: MenuBarGeometry.height(on: CGDisplayBounds(id), in: frames))
+        }
     }
 }
 
@@ -86,6 +127,7 @@ final class NotchInstance {
     let viewModel: NotchViewModel
     private let window = NotchPanel()
     private let environment: AppEnvironment
+    private var menuHeight: CGFloat = 0
     private var screen: NSScreen
     var pointerLocation: () -> NSPoint = { NSEvent.mouseLocation }
     private var openTask: Task<Void, Never>?
@@ -122,6 +164,7 @@ final class NotchInstance {
 
     func update(screen: NSScreen) {
         self.screen = screen
+        menuHeight = 0
         viewModel.metrics = screen.metrics(for: environment.settings.capsuleSize)
         position()
         syncVisibility()
@@ -129,8 +172,34 @@ final class NotchInstance {
 
     var isVisible: Bool { window.isVisible }
 
+    func updateMenuBar(height: CGFloat) {
+        guard environment.settings.visibility == .menu, height != menuHeight else { return }
+        menuHeight = height
+        if height > 0 && !viewModel.metrics.hasPhysicalNotch {
+            var metrics = NotchMetrics.virtual(menuBarHeight: height, size: environment.settings.capsuleSize)
+            metrics.notchSize.height = min(metrics.notchSize.height, height - 2)
+            viewModel.metrics = metrics
+        }
+        syncVisibility()
+        if height > 0 { mouseMoved(to: pointerLocation()) }
+    }
+
     private func syncVisibility() {
-        if viewModel.isExpanded || environment.settings.visibility == .always {
+        let visible: Bool
+        switch environment.settings.visibility {
+        case .always: visible = true
+        case .hover: visible = viewModel.isExpanded
+        case .menu:
+            visible = menuHeight > 0
+            if !visible {
+                openTask?.cancel()
+                openTask = nil
+                closeTask?.cancel()
+                closeTask = nil
+                if viewModel.isExpanded { viewModel.isExpanded = false }
+            }
+        }
+        if visible {
             if !window.isVisible { window.orderFrontRegardless() }
         } else {
             window.orderOut(nil)
@@ -162,6 +231,9 @@ final class NotchInstance {
             return NSRect(x: frame.midX - 90, y: frame.maxY - 4, width: 180, height: 4.01)
         }
         var rect = NSRect(x: frame.midX - size.width / 2, y: frame.maxY - size.height, width: size.width, height: size.height + 2)
+        if !viewModel.isExpanded && environment.settings.visibility == .menu {
+            return NSRect(x: rect.minX, y: frame.maxY - menuHeight, width: rect.width, height: menuHeight + 0.01)
+        }
         if viewModel.isExpanded {
             rect = rect.insetBy(dx: -12, dy: -12)
         } else {
@@ -173,6 +245,7 @@ final class NotchInstance {
     }
 
     func mouseMoved(to location: NSPoint) {
+        if environment.settings.visibility == .menu && menuHeight == 0 { return }
         if hoverRect.contains(location) {
             closeTask?.cancel()
             closeTask = nil

@@ -28,7 +28,7 @@ Also: works on Macs without a notch (hover at the top center of the screen), eve
 
 Download `NotchMio-arm64.dmg` from [Releases](https://github.com/emreatadl/NotchMio/releases), open the disk image, drag NotchMio.app onto Applications, then launch from Applications. This local test build is ad-hoc signed and has not been notarized by Apple. Quit older Islandify builds before launching. Calendar and location permissions may be requested again.
 
-The panel stays hidden by default. Move your pointer to the top center of the screen to reveal it. Choose **Settings → General → Island** for On hover, Always visible or Menu bar only.
+The panel stays hidden by default. Move your pointer to the top center of the screen to reveal it. Choose **Settings → General → Island** for On hover, Always visible (including full screen) or Menu bar only (follows the visibility of the macOS menu bar).
 
 ## Build and run
 
