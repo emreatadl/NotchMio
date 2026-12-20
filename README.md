@@ -26,7 +26,7 @@ Also: works on Macs without a notch (a visible NotchMio capsule expands on hover
 
 ## Apple Silicon test build
 
-Download `NotchMio-arm64.zip` from [Releases](https://github.com/emreatadl/NotchMio/releases), unzip it and drag NotchMio.app to Applications. This local test build is ad-hoc signed and has not been notarized by Apple. Quit older Islandify builds before launching. Calendar and location permissions may be requested again.
+Download `NotchMio-arm64.dmg` from [Releases](https://github.com/emreatadl/NotchMio/releases), open the disk image, drag NotchMio.app onto Applications, then launch from Applications. This local test build is ad-hoc signed and has not been notarized by Apple. Quit older Islandify builds before launching. Calendar and location permissions may be requested again.
 
 On displays without a notch, choose **Settings → General → Island** to change the capsule size or switch to menu bar only.
 
@@ -41,6 +41,7 @@ make run          # builds build/NotchMio.app and opens it
 Other targets:
 
 ```sh
+scripts/build-dmg.sh              # build a drag-and-drop disk image with Python 3
 make test                         # unit tests (also run on Linux)
 UNIVERSAL=1 scripts/build-app.sh  # arm64 + x86_64
 SKIP_ADAPTER=1 scripts/build-app.sh   # no cmake needed; now playing then supports Spotify and Music only
