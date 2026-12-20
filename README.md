@@ -17,7 +17,7 @@ Hover over it to open it.
 | **Timer** | One click for 1–60 minutes. The countdown stays next to the notch while it runs. |
 | **Keep Awake** | Prevent sleep forever or for 15 min / 1 h / 2 h. |
 
-Also: works on Macs without a notch (a visible NotchMio capsule expands on hover), every display or just one, launch at login.
+Also: works on Macs without a notch (hover at the top center of the screen), every display or just one, launch at login.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Also: works on Macs without a notch (a visible NotchMio capsule expands on hover
 
 Download `NotchMio-arm64.dmg` from [Releases](https://github.com/emreatadl/NotchMio/releases), open the disk image, drag NotchMio.app onto Applications, then launch from Applications. This local test build is ad-hoc signed and has not been notarized by Apple. Quit older Islandify builds before launching. Calendar and location permissions may be requested again.
 
-On displays without a notch, choose **Settings → General → Island** to change the capsule size or switch to menu bar only.
+The panel stays hidden by default. Move your pointer to the top center of the screen to reveal it. Choose **Settings → General → Island** for On hover, Always visible or Menu bar only.
 
 ## Build and run
 

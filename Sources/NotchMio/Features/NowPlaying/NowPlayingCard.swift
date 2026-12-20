@@ -9,8 +9,8 @@ struct NowPlayingCard: View {
         if let info = nowPlaying.info {
             HStack(alignment: .top, spacing: 14) {
                 ArtworkView(image: nowPlaying.artwork, cornerRadius: 12)
-                    .frame(width: 88, height: 88)
-                    .shadow(color: Color(nsColor: nowPlaying.accentColor).opacity(0.35), radius: 12)
+                    .frame(width: 80, height: 80)
+                    .shadow(color: Color(nsColor: nowPlaying.accentColor).opacity(0.22), radius: 7)
                     .onTapGesture { openPlayer(info.bundleIdentifier) }
                     .help("Open player")
 
@@ -18,13 +18,14 @@ struct NowPlayingCard: View {
                     Text(info.title)
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
+                        .help(info.title)
                     Text(info.artist.isEmpty ? info.album : info.artist)
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     ProgressScrubber(info: info, tint: Color(nsColor: nowPlaying.accentColor)) { nowPlaying.seek(to: $0) }
                         .padding(.top, 2)
-                    HStack(spacing: 26) {
+                    HStack(spacing: 19) {
                         ControlButton(symbol: "backward.fill", size: 15) { nowPlaying.send(.previousTrack) }
                         ControlButton(symbol: info.isPlaying ? "pause.fill" : "play.fill", size: 21) { nowPlaying.send(.togglePlayPause) }
                         ControlButton(symbol: "forward.fill", size: 15) { nowPlaying.send(.nextTrack) }
@@ -32,10 +33,11 @@ struct NowPlayingCard: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 2)
                 }
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
         } else {
             HStack(spacing: 12) {
-                ArtworkView(image: nil, cornerRadius: 12).frame(width: 88, height: 88)
+                ArtworkView(image: nil, cornerRadius: 12).frame(width: 80, height: 80)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Nothing playing").font(.system(size: 14, weight: .semibold))
                     Text("Play something in Spotify, Music or a browser.")

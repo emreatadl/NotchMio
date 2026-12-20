@@ -5,12 +5,12 @@ struct NotchMioApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
 
-    @AppStorage("menuBarOnly") private var menuBarOnly = false
+    @AppStorage("islandVisibility") private var visibility = "hover"
 
     var body: some Scene {
         MenuBarExtra("NotchMio", systemImage: "capsule.fill", isInserted: Binding(
-            get: { menuBarOnly || showMenuBarIcon },
-            set: { showMenuBarIcon = $0 || menuBarOnly }
+            get: { visibility != "always" || showMenuBarIcon },
+            set: { showMenuBarIcon = $0 || visibility != "always" }
         )) {
             MenuBarContent()
         }

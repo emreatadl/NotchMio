@@ -55,18 +55,23 @@ private struct GeneralSettings: View {
                             launchAtLogin = SMAppService.mainApp.status == .enabled
                         }
                     }
-                Toggle("Show menu bar icon", isOn: $showMenuBarIcon)
-                    .disabled(settings.menuBarOnly)
+                Toggle("Show menu bar icon", isOn: Binding(get: { settings.visibility != .always || showMenuBarIcon }, set: { showMenuBarIcon = $0 }))
+                    .disabled(settings.visibility != .always)
                 Toggle("Show on every display", isOn: $settings.showOnAllScreens)
             }
             Section("Island") {
-                Picker("Visibility", selection: $settings.menuBarOnly) {
-                    Text("Always visible").tag(false)
-                    Text("Menu bar only").tag(true)
+                Picker("Visibility", selection: $settings.visibility) {
+                    Text("On hover").tag(AppSettings.Visibility.hover)
+                    Text("Always visible").tag(AppSettings.Visibility.always)
+                    Text("Menu bar only").tag(AppSettings.Visibility.menu)
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: settings.menuBarOnly) { _, only in
-                    if only { showMenuBarIcon = true }
+                .onChange(of: settings.visibility) { _, mode in
+                    if mode != .always { showMenuBarIcon = true }
+                }
+                if settings.visibility == .hover {
+                    Text("Move the pointer to the top center of the screen to open the island.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 Picker("Capsule size", selection: $settings.capsuleSize) {
                     ForEach(NotchMetrics.CapsuleSize.allCases, id: \.self) { size in
@@ -74,7 +79,7 @@ private struct GeneralSettings: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .disabled(settings.menuBarOnly)
+                .disabled(settings.visibility != .always)
             }
             Section("Notch") {
                 LabeledContent("Open after hovering") {

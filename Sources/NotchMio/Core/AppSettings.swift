@@ -9,7 +9,10 @@ final class AppSettings: ObservableObject {
     private let defaults = UserDefaults.standard
 
     // General
-    @Published var menuBarOnly: Bool { didSet { defaults.set(menuBarOnly, forKey: "menuBarOnly") } }
+    enum Visibility: String { case hover, always, menu }
+    @Published var visibility: Visibility {
+        didSet { defaults.set(visibility.rawValue, forKey: "islandVisibility") }
+    }
     @Published var capsuleSize: NotchMetrics.CapsuleSize {
         didSet { defaults.set(capsuleSize.rawValue, forKey: "capsuleSize") }
     }
@@ -52,7 +55,8 @@ final class AppSettings: ObservableObject {
             Keys.weatherCity: "",
             Keys.unit: Locale.current.measurementSystem == .us ? TemperatureUnit.fahrenheit.rawValue : TemperatureUnit.celsius.rawValue,
         ])
-        menuBarOnly = defaults.bool(forKey: "menuBarOnly")
+        visibility = Visibility(rawValue: defaults.string(forKey: "islandVisibility") ?? "")
+            ?? (defaults.bool(forKey: "menuBarOnly") ? .menu : .hover)
         capsuleSize = NotchMetrics.CapsuleSize(rawValue: defaults.string(forKey: "capsuleSize") ?? "") ?? .small
         hoverDelay = defaults.double(forKey: Keys.hoverDelay)
         hapticsOnOpen = defaults.bool(forKey: Keys.haptics)

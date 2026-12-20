@@ -59,7 +59,8 @@ struct ArtworkView: View {
     var cornerRadius: CGFloat = 8
 
     var body: some View {
-        ZStack {
+        // Keep the proposed bounds independent of a wide or portrait source image.
+        Color.clear.overlay {
             if let image {
                 Image(nsImage: image)
                     .resizable()
@@ -72,6 +73,7 @@ struct ArtworkView: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 }
 

@@ -27,7 +27,7 @@ final class NotchController {
             onMain { self?.rebuild() }
         }
         Publishers.CombineLatest3(environment.settings.$showOnAllScreens,
-                                  environment.settings.$menuBarOnly,
+                                  environment.settings.$visibility,
                                   environment.settings.$capsuleSize)
             .dropFirst()
             .receive(on: RunLoop.main)
@@ -56,7 +56,7 @@ final class NotchController {
     }
 
     private func targetScreens() -> [NSScreen] {
-        if environment.settings.menuBarOnly { return [] }
+        if environment.settings.visibility == .menu { return [] }
         if environment.settings.showOnAllScreens { return NSScreen.screens }
         if let notched = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) { return [notched] }
         return [NSScreen.main ?? NSScreen.screens.first].compactMap { $0 }
@@ -117,13 +117,24 @@ final class NotchInstance {
             .store(in: &cancellables)
 
         position()
-        window.orderFrontRegardless()
+        syncVisibility()
     }
 
     func update(screen: NSScreen) {
         self.screen = screen
         viewModel.metrics = screen.metrics(for: environment.settings.capsuleSize)
         position()
+        syncVisibility()
+    }
+
+    var isVisible: Bool { window.isVisible }
+
+    private func syncVisibility() {
+        if viewModel.isExpanded || environment.settings.visibility == .always {
+            if !window.isVisible { window.orderFrontRegardless() }
+        } else {
+            window.orderOut(nil)
+        }
     }
 
     func close() {
@@ -146,6 +157,10 @@ final class NotchInstance {
     private var hoverRect: NSRect {
         let size = viewModel.metrics.hoverSize(for: viewModel.isExpanded ? .expanded : viewModel.presentation)
         let frame = screen.frame
+        // A hidden island must never activate over browser tabs or a compact media HUD.
+        if !viewModel.isExpanded && environment.settings.visibility == .hover {
+            return NSRect(x: frame.midX - 90, y: frame.maxY - 4, width: 180, height: 4.01)
+        }
         var rect = NSRect(x: frame.midX - size.width / 2, y: frame.maxY - size.height, width: size.width, height: size.height + 2)
         if viewModel.isExpanded {
             rect = rect.insetBy(dx: -12, dy: -12)
@@ -184,6 +199,7 @@ final class NotchInstance {
 
     private func expand() {
         viewModel.isExpanded = true
+        syncVisibility()
         if environment.settings.hapticsOnOpen {
             NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
         }
@@ -191,5 +207,6 @@ final class NotchInstance {
 
     private func collapse() {
         viewModel.isExpanded = false
+        syncVisibility()
     }
 }

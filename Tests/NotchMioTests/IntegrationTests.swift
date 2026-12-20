@@ -1,5 +1,6 @@
 import XCTest
 import AppKit
+import SwiftUI
 import NotchMioCore
 @testable import NotchMio
 
@@ -16,10 +17,60 @@ private final class Player: NowPlayingProvider {
 }
 
 final class IntegrationTests: XCTestCase {
+    @MainActor func testArtworkStaysInsideItsFrame() throws {
+        for ratio in [16.0 / 9, 1, 0.5] {
+            let image = NSImage(size: NSSize(width: 180 * ratio, height: 180), flipped: false) { rect in
+                NSColor.red.setFill()
+                rect.fill()
+                return true
+            }
+            for side: CGFloat in [14, 80] {
+                let view = ArtworkView(image: image, cornerRadius: 4)
+                    .frame(width: side, height: side)
+                    .padding(40)
+                    .background(Color.black)
+                let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: view).cgImage))
+                let mid = bitmap.pixelsWide / 2
+                XCTAssertGreaterThan(try XCTUnwrap(bitmap.colorAt(x: mid, y: mid)).redComponent, 0.8)
+                for (x,y) in [(37,mid),(mid,37),(2*mid-38,mid),(mid,2*mid-38)] {
+                    XCTAssertLessThan(try XCTUnwrap(bitmap.colorAt(x: x, y: y)).redComponent, 0.1)
+                }
+            }
+        }
+    }
+
+    @MainActor func testHoverOnlyKeepsTabsClear() async throws {
+        _ = NSApplication.shared
+        let screen = try XCTUnwrap(NSScreen.main)
+        let env = AppEnvironment.shared
+        let original = env.settings.visibility
+        env.settings.visibility = .hover
+        let panel = NotchInstance(screen: screen, environment: env)
+        defer { panel.close(); env.timer.cancel(); env.settings.visibility = original }
+        env.timer.start(minutes: 1)
+        var point = NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 20)
+        panel.pointerLocation = { point }
+        panel.mouseMoved(to: point)
+        try await Task.sleep(for: .seconds(env.settings.hoverDelay + 0.2))
+        XCTAssertFalse(panel.isVisible)
+        point.y = screen.frame.maxY - 1
+        panel.mouseMoved(to: point)
+        try await Task.sleep(for: .seconds(env.settings.hoverDelay + 0.2))
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertTrue(panel.viewModel.isExpanded)
+        point.y -= 400
+        panel.mouseMoved(to: point)
+        try await Task.sleep(for: .milliseconds(350))
+        XCTAssertFalse(panel.isVisible)
+    }
+
     @MainActor func testPanel() async throws {
         _ = NSApplication.shared
         let screen = try XCTUnwrap(NSScreen.main)
         let env = AppEnvironment.shared
+        let original = env.settings.visibility
+        defer { env.settings.visibility = original }
+        env.settings.visibility = .always
         let panel = NotchInstance(screen: screen, environment: env)
         defer { panel.close(); env.timer.cancel(); env.transient.dismiss(); env.nowPlaying.stop() }
         var point = NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 1)
@@ -31,7 +82,7 @@ final class IntegrationTests: XCTestCase {
         panel.mouseMoved(to: point)
         try await Task.sleep(for: .milliseconds(350))
         XCTAssertEqual(panel.viewModel.presentation, .idle)
-        let window = try XCTUnwrap(NSApp.windows.compactMap { $0 as? NotchPanel }.first)
+        let window = try XCTUnwrap(NSApp.windows.compactMap { $0 as? NotchPanel }.first(where: { $0.isVisible }))
         XCTAssertTrue(window.isVisible)
         let view = try XCTUnwrap(window.contentView)
         let area = NSRect(x: view.bounds.midX - 50, y: view.isFlipped ? 4 : view.bounds.maxY - 22, width: 100, height: 18)
