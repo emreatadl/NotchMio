@@ -1,0 +1,30 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core-tests-linux:
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  app:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test
+      - name: Build NotchMio.app (universal, ad-hoc signed)
+        run: UNIVERSAL=1 BUILD_NUMBER=${{ github.run_number }} scripts/build-app.sh
+      - name: Zip
+        run: ditto -c -k --keepParent build/NotchMio.app build/NotchMio.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NotchMio
+          path: build/NotchMio.zip
