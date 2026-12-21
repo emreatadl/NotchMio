@@ -26,7 +26,7 @@ Also: works on Macs without a notch (hover at the top center of the screen), eve
 
 ## Apple Silicon test build
 
-Download `NotchMio-arm64.dmg` from [Releases](https://github.com/emreatadl/NotchMio/releases), open the disk image, drag NotchMio.app onto Applications, then launch from Applications. This local test build is ad-hoc signed and has not been notarized by Apple. Quit older Islandify builds before launching. Calendar and location permissions may be requested again.
+Download `NotchMio-arm64.dmg` from [Releases](https://github.com/emreatadl/NotchMio/releases), open the disk image, drag NotchMio.app onto Applications, then launch from Applications. The NotchMio app in v0.1.4 is Developer ID signed and notarized by Apple. Older beta releases were ad-hoc signed. Quit older Islandify builds before launching. Calendar and location permissions may be requested again.
 
 The panel stays hidden by default. Move your pointer to the top center of the screen to reveal it. Choose **Settings → General → Island** for On hover, Always visible (including full screen) or Menu bar only (follows the visibility of the macOS menu bar).
 
@@ -60,7 +60,7 @@ NotchMio asks for what it needs only when a feature needs it:
 | Location | Local weather (skip it by entering a city in Settings) |
 | Automation (Spotify / Music) | Only in the AppleScript fallback |
 
-Ad-hoc signed builds get a new signature every time they are rebuilt, so macOS may ask again after a rebuild.
+Local ad-hoc signed builds get a new signature every time they are rebuilt, so macOS may ask again after a rebuild.
 
 ## How it works
 
@@ -88,7 +88,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the code layout.
 - [ ] Clipboard history
 - [ ] Lyrics for the current track
 - [ ] Per-app volume
-- [ ] Sparkle updates, notarized releases, Homebrew cask
+- [ ] Sparkle updates, Homebrew cask
 - [ ] Localization (Türkçe first)
 
 ## Contributing

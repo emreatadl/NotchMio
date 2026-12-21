@@ -1,5 +1,7 @@
+import os
+
 format = "UDZO"
-files = ["build/NotchMio.app"]
+files = [os.environ.get("NOTARIZED_APP") or "build/NotchMio.app"]
 symlinks = {"Applications": "/Applications"}
 icon_locations = {"NotchMio.app": (154, 171), "Applications": (466, 171)}
 window_rect = ((180, 170), (620, 330))
