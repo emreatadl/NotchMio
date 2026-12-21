@@ -1,5 +1,7 @@
 # NotchMio
 
+[Website](https://emreatadl.github.io/NotchMio/) · [Watch the film](https://emreatadl.github.io/NotchMio/#film) · [Releases](https://github.com/emreatadl/NotchMio/releases)
+
 **A fast, open-source home for your MacBook's notch.** NotchMio turns the notch into a live island:
 what's playing, volume and brightness changes, charging, your next meeting, the weather, a timer.
 Hover over it to open it.
